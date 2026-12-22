@@ -148,6 +148,6 @@ container_digests:
 #   full    — the tip of every supported line
 #   tidy    — the primary smoke set
 dotnet:
-  catalog: ["10.0.404"]
-  full: ["10.0.404"]
-  tidy: ["10.0.404"]
+  catalog: ["10.0.405", "11.0.101"]
+  full: ["10.0.405", "11.0.101"]
+  tidy: ["10.0.405"]

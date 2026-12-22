@@ -152,8 +152,10 @@ Stages:
    build nothing and skip it.
 
 `lint.yml` is the static gate (no builds): the same contract check, the
-catalog/matrix resolution, a `ruby -c` sweep over every authored ruby
-file, and a parse pass over every authored YAML/JSON.
+catalog/matrix resolution (the explicit-version filter sample is read
+from the catalog, never hardcoded in the workflow), a `ruby -c` sweep
+over every authored ruby file, and a parse pass over every authored
+YAML/JSON.
 
 The publish pipeline rides the same two files: `_build-platform.yml`
 gains the per-leg `publish` job (above) behind the `publish`/`audit`
@@ -215,9 +217,12 @@ pin bump.
    `templates/`, the license carriage; prune
    `shared/Microsoft.AspNetCore.App` + `packs/Microsoft.AspNetCore.App.Ref`
    (the web workload increment) and `sdk/<band>/TestHostNetFramework`
-   (the windows-only legacy test host). Every pruned path is asserted
-   ABSENT and every kept path PRESENT — an SDK bump whose tree drifted
-   is a named build error (exit 103), never a silent scope change.
+   (the windows-only legacy test host; Microsoft's 11.0 POSIX archives
+   no longer ship it, so the prune asserts its presence only on the 10.x
+   lines and removes it when present on newer lines). Every pruned
+   path is asserted ABSENT and every kept path PRESENT — an SDK bump
+   whose tree drifted is a named build error (exit 103), never a silent
+   scope change.
 3. **the POSIX shim** — `lib/tebako/libtfs_preload.so` (from the link
    unit) rides the image so the layout's `preload_shim` grant lets the
    jail's host-IO binding survive the exec into the muxer (the openjdk

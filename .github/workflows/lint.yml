@@ -64,7 +64,7 @@ jobs:
           scripts/versions
           scripts/versions --filter full
           scripts/versions --filter tidy
-          scripts/versions --filter "10.0.404"
+          scripts/versions --filter "$(scripts/versions | ruby -rjson -e 'puts JSON.parse(STDIN.read).first')"
           scripts/versions --pin link_unit_release
           scripts/versions --pin contract_version
           scripts/versions --pin container_version

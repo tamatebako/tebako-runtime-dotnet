@@ -48,7 +48,12 @@ module TebakoDotnetBuilder
     #   sdk/<ver>/TestHostNetFramework
     #     — vstest's .NET Framework test host: .NET Framework is the
     #       windows-only legacy line, never this cross-platform
-    #       runtime's scope; dead bytes on every tebako target.
+    #       runtime's scope; dead bytes on every tebako target. Microsoft's
+    #       11.0 POSIX archives no longer ship it (verified against the
+    #       11.0.101 tar.gz archives; the windows zips still carry it), so
+    #       the prune asserts its presence only on the SDK lines whose
+    #       archives ship it (PRUNE_SDK_PATH_LINES) and removes it
+    #       opportunistically otherwise.
     PRUNE_PATHS = %w[
       shared/Microsoft.AspNetCore.App
       packs/Microsoft.AspNetCore.App.Ref
@@ -57,6 +62,12 @@ module TebakoDotnetBuilder
     PRUNE_SDK_PATHS = %w[
       TestHostNetFramework
     ].freeze
+
+    # The SDK lines whose archives are known to ship PRUNE_SDK_PATHS; on
+    # these lines an absent prune path is a tree-drift error, on newer
+    # lines the path is pruned when present (the 11.0 POSIX tarballs
+    # dropped TestHostNetFramework; the windows zips still carry it).
+    PRUNE_SDK_PATH_LINES = %w[10].freeze
 
     # The kept surface the read-back asserts (the skeleton scope's
     # evidence): the muxer, the fxr handoff, the shared runtime, the
@@ -151,10 +162,14 @@ module TebakoDotnetBuilder
 
     def prune(root)
       sdk_dir = Dir.children(File.join(root, "sdk")).first
-      paths = PRUNE_PATHS + PRUNE_SDK_PATHS.map { |p| File.join("sdk", sdk_dir, p) }
-      paths.each do |rel|
+      required = PRUNE_SDK_PATH_LINES.include?(@pins.line(@version))
+      paths = PRUNE_PATHS.map { |rel| [rel, true] } +
+              PRUNE_SDK_PATHS.map { |p| [File.join("sdk", sdk_dir, p), required] }
+      paths.each do |rel, must_exist|
         target = File.join(root, rel)
         unless File.exist?(target)
+          next unless must_exist
+
           raise TebakoDotnetBuilder::Error.new(
             "prune path #{rel} is absent from the staged SDK tree — the policy names bytes Microsoft stopped shipping", 103
           )
