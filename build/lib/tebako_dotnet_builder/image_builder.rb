@@ -93,6 +93,7 @@ module TebakoDotnetBuilder
         raise TebakoDotnetBuilder::Error.new("extract of #{archive} failed: #{err.strip}", 103)
       end
 
+      materialize_symlinks(root)
       assert_tree_shape(root)
       prune(root)
       root
@@ -121,6 +122,43 @@ module TebakoDotnetBuilder
     end
 
     private
+
+    # The 11.0 SDK archives dedupe SDK files with symlinks (426 in the
+    # linux-gnu and macos archives; the linux-musl and windows archives
+    # carry regular copies). The image writer stores regular files and
+    # directories, so every in-tree symlink is materialized to its
+    # target's bytes before imaging — no byte changes (the tree stays
+    # functionally pristine; limnifs' content-addressed drops keep the
+    # duplicated content deduplicated in the image). A link whose target
+    # is broken, non-regular, or outside the staged tree is a named error.
+    def materialize_symlinks(root)
+      root_real = File.realpath(root)
+      links = Dir.glob(File.join(root, "**", "*"), File::FNM_DOTMATCH).select { |path| File.symlink?(path) }
+      links.each do |link|
+        unless File.exist?(link)
+          raise TebakoDotnetBuilder::Error.new(
+            "staged symlink #{link.delete_prefix("#{root}/")} is broken — the archive's tree shape drifted", 103
+          )
+        end
+
+        target = File.realpath(link)
+        unless target.start_with?("#{root_real}/") || target == root_real
+          raise TebakoDotnetBuilder::Error.new(
+            "staged symlink #{link.delete_prefix("#{root}/")} resolves outside the staged tree (#{target})", 103
+          )
+        end
+        unless File.file?(target)
+          raise TebakoDotnetBuilder::Error.new(
+            "staged symlink #{link.delete_prefix("#{root}/")} resolves to a non-regular file (#{target})", 103
+          )
+        end
+
+        mode = File.stat(target).mode & 0o7777
+        FileUtils.rm_f(link)
+        FileUtils.cp(target, link)
+        FileUtils.chmod(mode, link)
+      end
+    end
 
     # The SDK tree's shape is asserted BEFORE pruning so a drifted
     # archive fails on the invariant it broke, never on a downstream

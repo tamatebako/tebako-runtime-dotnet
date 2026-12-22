@@ -208,8 +208,10 @@ pin bump.
 
 1. **fetch + verify** — the SDK archive and the toolchain (above).
 2. **stage + prune** — extract the archive pristine (the SDK tree
-   extracts flat, no strip), assert the tree shape, then prune to the
-   declared scope. The policy
+   extracts flat, no strip), materialize any in-tree symlinks to their
+   target bytes (the 11.0 SDK archives dedupe SDK files with symlinks;
+   the image writer stores regular files), assert the tree shape, then
+   prune to the declared scope. The policy
    (`build/lib/tebako_dotnet_builder/image_builder.rb`, mirrored in
    README.md): keep the muxer, `host/fxr/`, `shared/Microsoft.NETCore.App`,
    the `Microsoft.NETCore.App.Ref` + per-RID `…Host.<rid>` packs (the

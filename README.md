@@ -115,9 +115,14 @@ build+run toolchain**:
   it, so the prune asserts its presence only on the 10.x lines and
   removes it when present on newer lines).
 
-An SDK bump whose tree shape drifted fails the build by name
-(`build/lib/tebako_dotnet_builder/image_builder.rb`), never a silent
-scope change.
+The 11.0 SDK archives dedupe SDK files with symlinks (the linux-gnu and
+macos archives; the linux-musl and windows archives carry regular
+copies), while the image writer stores regular files — so staging
+materializes every in-tree symlink to its target's bytes before imaging
+(no byte changes; limnifs' content-addressed drops keep the duplicate
+content deduplicated). An SDK bump whose tree shape drifted fails the
+build by name (`build/lib/tebako_dotnet_builder/image_builder.rb`),
+never a silent scope change.
 
 ## The artifacts (per version × triplet)
 
