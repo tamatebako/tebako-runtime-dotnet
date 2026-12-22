@@ -34,7 +34,7 @@
 # scenarios are tools/boot_smoke's.
 #
 # Usage:
-#   tools/build_runtime --dotnet 10.0.404 --triplet x86_64-linux-gnu
+#   tools/build_runtime --dotnet 10.0.405 --triplet x86_64-linux-gnu
 #                       [--work DIR] [--out DIR] [--tar PATH]
 #
 # Exit codes: 0 green · 64 usage · 101 pin/config · 102 fetch/verify ·

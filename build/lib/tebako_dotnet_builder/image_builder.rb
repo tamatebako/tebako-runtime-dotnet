@@ -48,7 +48,12 @@ module TebakoDotnetBuilder
     #   sdk/<ver>/TestHostNetFramework
     #     — vstest's .NET Framework test host: .NET Framework is the
     #       windows-only legacy line, never this cross-platform
-    #       runtime's scope; dead bytes on every tebako target.
+    #       runtime's scope; dead bytes on every tebako target. Microsoft's
+    #       11.0 POSIX archives no longer ship it (verified against the
+    #       11.0.101 tar.gz archives; the windows zips still carry it), so
+    #       the prune asserts its presence only on the SDK lines whose
+    #       archives ship it (PRUNE_SDK_PATH_LINES) and removes it
+    #       opportunistically otherwise.
     PRUNE_PATHS = %w[
       shared/Microsoft.AspNetCore.App
       packs/Microsoft.AspNetCore.App.Ref
@@ -57,6 +62,12 @@ module TebakoDotnetBuilder
     PRUNE_SDK_PATHS = %w[
       TestHostNetFramework
     ].freeze
+
+    # The SDK lines whose archives are known to ship PRUNE_SDK_PATHS; on
+    # these lines an absent prune path is a tree-drift error, on newer
+    # lines the path is pruned when present (the 11.0 POSIX tarballs
+    # dropped TestHostNetFramework; the windows zips still carry it).
+    PRUNE_SDK_PATH_LINES = %w[10].freeze
 
     # The kept surface the read-back asserts (the skeleton scope's
     # evidence): the muxer, the fxr handoff, the shared runtime, the
@@ -82,6 +93,7 @@ module TebakoDotnetBuilder
         raise TebakoDotnetBuilder::Error.new("extract of #{archive} failed: #{err.strip}", 103)
       end
 
+      materialize_symlinks(root)
       assert_tree_shape(root)
       prune(root)
       root
@@ -110,6 +122,43 @@ module TebakoDotnetBuilder
     end
 
     private
+
+    # The 11.0 SDK archives dedupe SDK files with symlinks (426 in the
+    # linux-gnu and macos archives; the linux-musl and windows archives
+    # carry regular copies). The image writer stores regular files and
+    # directories, so every in-tree symlink is materialized to its
+    # target's bytes before imaging — no byte changes (the tree stays
+    # functionally pristine; limnifs' content-addressed drops keep the
+    # duplicated content deduplicated in the image). A link whose target
+    # is broken, non-regular, or outside the staged tree is a named error.
+    def materialize_symlinks(root)
+      root_real = File.realpath(root)
+      links = Dir.glob(File.join(root, "**", "*"), File::FNM_DOTMATCH).select { |path| File.symlink?(path) }
+      links.each do |link|
+        unless File.exist?(link)
+          raise TebakoDotnetBuilder::Error.new(
+            "staged symlink #{link.delete_prefix("#{root}/")} is broken — the archive's tree shape drifted", 103
+          )
+        end
+
+        target = File.realpath(link)
+        unless target.start_with?("#{root_real}/") || target == root_real
+          raise TebakoDotnetBuilder::Error.new(
+            "staged symlink #{link.delete_prefix("#{root}/")} resolves outside the staged tree (#{target})", 103
+          )
+        end
+        unless File.file?(target)
+          raise TebakoDotnetBuilder::Error.new(
+            "staged symlink #{link.delete_prefix("#{root}/")} resolves to a non-regular file (#{target})", 103
+          )
+        end
+
+        mode = File.stat(target).mode & 0o7777
+        FileUtils.rm_f(link)
+        FileUtils.cp(target, link)
+        FileUtils.chmod(mode, link)
+      end
+    end
 
     # The SDK tree's shape is asserted BEFORE pruning so a drifted
     # archive fails on the invariant it broke, never on a downstream
@@ -151,10 +200,14 @@ module TebakoDotnetBuilder
 
     def prune(root)
       sdk_dir = Dir.children(File.join(root, "sdk")).first
-      paths = PRUNE_PATHS + PRUNE_SDK_PATHS.map { |p| File.join("sdk", sdk_dir, p) }
-      paths.each do |rel|
+      required = PRUNE_SDK_PATH_LINES.include?(@pins.line(@version))
+      paths = PRUNE_PATHS.map { |rel| [rel, true] } +
+              PRUNE_SDK_PATHS.map { |p| [File.join("sdk", sdk_dir, p), required] }
+      paths.each do |rel, must_exist|
         target = File.join(root, rel)
         unless File.exist?(target)
+          next unless must_exist
+
           raise TebakoDotnetBuilder::Error.new(
             "prune path #{rel} is absent from the staged SDK tree — the policy names bytes Microsoft stopped shipping", 103
           )

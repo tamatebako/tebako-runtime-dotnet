@@ -111,11 +111,18 @@ build+run toolchain**:
   `packs/Microsoft.AspNetCore.App.Ref` (the web workload is its own
   increment), `sdk/<band>/TestHostNetFramework` (vstest's .NET
   Framework test host — the windows-only legacy line, dead bytes on
-  every tebako target).
+  every tebako target; Microsoft's 11.0 POSIX archives no longer ship
+  it, so the prune asserts its presence only on the 10.x lines and
+  removes it when present on newer lines).
 
-An SDK bump whose tree shape drifted fails the build by name
-(`build/lib/tebako_dotnet_builder/image_builder.rb`), never a silent
-scope change.
+The 11.0 SDK archives dedupe SDK files with symlinks (the linux-gnu and
+macos archives; the linux-musl and windows archives carry regular
+copies), while the image writer stores regular files — so staging
+materializes every in-tree symlink to its target's bytes before imaging
+(no byte changes; limnifs' content-addressed drops keep the duplicate
+content deduplicated). An SDK bump whose tree shape drifted fails the
+build by name (`build/lib/tebako_dotnet_builder/image_builder.rb`),
+never a silent scope change.
 
 ## The artifacts (per version × triplet)
 
@@ -322,7 +329,7 @@ uses:
 docker run --rm --platform linux/amd64 \
   -v "$PWD:/work" -w /work ubuntu:24.04 bash -c '
     apt-get update -qq && apt-get install -y -qq ruby curl ca-certificates tar libicu74 libssl3 >/dev/null
-    tools/build_runtime --dotnet 10.0.404 --triplet x86_64-linux-gnu
+    tools/build_runtime --dotnet 10.0.405 --triplet x86_64-linux-gnu
     TEBAKO_RUNTIME_ROOT=runtime-packages tools/boot_smoke'
 
 # linux-musl (the pinned CI container + the in-leg icu install)
@@ -331,7 +338,7 @@ docker run --rm --platform linux/amd64 \
   ghcr.io/tamatebako/tpkg-builder-x86_64-linux-musl:v1@sha256:e933e07cc7320b53fd558a3ede20728530bb0b1fbcf8100efc55f5ac80b97e2d \
   bash -c '
     apk add --no-cache icu
-    tools/build_runtime --dotnet 10.0.404 --triplet x86_64-linux-musl
+    tools/build_runtime --dotnet 10.0.405 --triplet x86_64-linux-musl
     TEBAKO_RUNTIME_ROOT=runtime-packages tools/boot_smoke'
 ```
 

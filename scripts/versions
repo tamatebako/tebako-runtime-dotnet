@@ -33,7 +33,7 @@
 #
 # Usage:
 #   scripts/versions                     # the catalog, as a JSON array
-#   scripts/versions --filter SPEC       # full | tidy | catalog | "10.0.404,10.0.500"
+#   scripts/versions --filter SPEC       # full | tidy | catalog | "10.0.405,11.0.101"
 #   scripts/versions --pin KEY           # a top-level pin's raw value
 #                                        # (link_unit_release | contract_version |
 #                                        #  container_version | release_tooling)
