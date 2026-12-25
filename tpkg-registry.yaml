@@ -67,6 +67,44 @@ payloads:
         sha256: 6d0f7231cb4c50da8fd2b7d67508c6708526301953d6d0592f8fa6105af3fc4c
     release:
       ref: tfs:github:tamatebako/tebako-runtime-dotnet:v2.8.86
+  - version: 10.0.405-2.8.86
+    platforms:
+      aarch64-windows-ucrt:
+        artifact: tebako-runtime-2.8.86-dotnet-10.0.405-windows-ucrt-arm64.tfs
+        sha256: 420a8057ddf73cf22eac05c68a56006f67197df488355af31d93cff1f365562c
+      x86_64-linux-gnu:
+        artifact: tebako-runtime-2.8.86-dotnet-10.0.405-linux-gnu-x86_64.tfs
+        sha256: 56dc7858b847962cffbd0ef9d55a94df2432329ef10358d17ae3ee5854bf99bf
+      x86_64-linux-musl:
+        artifact: tebako-runtime-2.8.86-dotnet-10.0.405-linux-musl-x86_64.tfs
+        sha256: 6fd3e567f6b73196a5e0f127f7e288d6ab831315980f833a4b95e9f862ef60bb
+      x86_64-macos:
+        artifact: tebako-runtime-2.8.86-dotnet-10.0.405-macos-x86_64.tfs
+        sha256: c78eeec6f77c621b5ade88f4d8e16931c8ec61e5d9010973f16345c02c3f4b41
+      x86_64-windows-ucrt:
+        artifact: tebako-runtime-2.8.86-dotnet-10.0.405-windows-ucrt64.tfs
+        sha256: 0c658980d8ee982b01434aa7f37589e83c55adb8339b6d1fb3ffb4874a3b1cca
+    release:
+      ref: tfs:github:tamatebako/tebako-runtime-dotnet:v2.8.86
+  - version: 11.0.101-2.8.86
+    platforms:
+      aarch64-windows-ucrt:
+        artifact: tebako-runtime-2.8.86-dotnet-11.0.101-windows-ucrt-arm64.tfs
+        sha256: 21199f015e378875def9c3cdb6e97fc7dd3f463fd54966708deac217577994fe
+      x86_64-linux-gnu:
+        artifact: tebako-runtime-2.8.86-dotnet-11.0.101-linux-gnu-x86_64.tfs
+        sha256: ef893c4da86d0cf0a845d92fffbab40162c1f7dfda82fd60484d38da49038fa7
+      x86_64-linux-musl:
+        artifact: tebako-runtime-2.8.86-dotnet-11.0.101-linux-musl-x86_64.tfs
+        sha256: a184089b938e69f8a5cad126474b9ace7533ba51eacede432b88ec76eadaf0cc
+      x86_64-macos:
+        artifact: tebako-runtime-2.8.86-dotnet-11.0.101-macos-x86_64.tfs
+        sha256: 2ae56f13ab25d86da5f2cae673a8a3fcbcd7f4284d08dd595ba03c47ae32d41e
+      x86_64-windows-ucrt:
+        artifact: tebako-runtime-2.8.86-dotnet-11.0.101-windows-ucrt64.tfs
+        sha256: b3e31f76746b22b0d8ae4cb62871c2ac80a275316140aa2eca3c222d048f1efa
+    release:
+      ref: tfs:github:tamatebako/tebako-runtime-dotnet:v2.8.86
   engine: dotnet
   implementation: dotnet
-  default: 10.0.404-2.8.86
+  default: 11.0.101-2.8.86
