@@ -251,8 +251,10 @@ Microsoft's.
 - `link_unit_release: "v2.8.83"` — the tamatebako/tebako release whose
   wrapper exe / tfs CLI / link-unit tarball the legs consume.
 - `tools.sha256` — the per-platform digests for those downloads (the
-  wrapper/tfs pins cross-checked against the release's own SHA256SUMS
-  at fetch time; the link-unit pin is its single anchor). Only the
+  wrapper/tfs pins cross-checked against the release's own
+  `<asset>.sha256` sidecar at fetch time; the link-unit pin is its
+  single anchor). The retired aggregate `SHA256SUMS` / `manifest.json`
+  monoliths are never read (tamatebako/tebako#1323). Only the
   leg'd platforms carry pins — a pin no leg consumes is config debt.
 - `container_version` + `container_digests` — the musl leg's
   tpkg-builder container line: the moving family tag plus the immutable

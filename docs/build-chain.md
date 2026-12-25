@@ -195,8 +195,10 @@ in-leg, so the publish ships sign-then-hash by construction.
   the pinned tamatebako/tebako release (`contract.yml
   link_unit_release`), each verified against its `tools.sha256` pin;
   the wrapper and tfs pins are additionally cross-checked against the
-  release's own SHA256SUMS (both anchored). The link-unit tarballs are
-  not in that monolith, so their recorded pin is the single anchor.
+  release's own `<asset>.sha256` sidecars (both anchored). The retired
+  aggregate SHA256SUMS / manifest.json monoliths are never read
+  (tamatebako/tebako#1323). The pinned release's link-unit tarball
+  carries no sidecar, so its recorded pin is the single anchor.
   An empty pin, a missing asset, or a checksum mismatch are hard named
   errors — this factory has no source-build path for the driver stack.
 
