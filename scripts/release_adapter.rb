@@ -42,6 +42,18 @@ require "tebako_dotnet_builder"
 # (the .NET SDK lives INSIDE the env image — the openjdk shape), so the
 # adapter defaults carry those axes.
 class DotnetReleaseAdapter < TebakoRelease::Adapter
+  # The additive capabilities line of a manifest entry (spec 13 §2a,
+  # tebako#1347), delegated to the factory's Capabilities truth table
+  # (RyuJIT in every build, `musl` on the musl legs, `windows_signed`
+  # when the windows leg ran armed — spec 34 §4's repo variable).
+  def capabilities(version:, platform_id:)
+    _ = version
+    TebakoDotnetBuilder::Capabilities.for(
+      platform_id: platform_id,
+      windows_signed: ENV["WINDOWS_SIGNING_ENABLED"] == "true"
+    )
+  end
+
   # The package-name grammar's SDK-version capture
   # (tebako-runtime-<line>-dotnet-<sdk>-<platform>). Pins owns the
   # grammar — LINE_GRAMMAR_SOURCE, never LINE_PATTERN.source: the gem's

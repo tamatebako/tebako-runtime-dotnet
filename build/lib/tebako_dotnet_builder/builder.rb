@@ -211,7 +211,10 @@ module TebakoDotnetBuilder
         dotnet_version: @version,
         dotnet_runtime_version: @pins.runtime_version(@version),
         implementation: "dotnet",
-        capabilities: [],
+        capabilities: TebakoDotnetBuilder::Capabilities.for(
+          platform_id: asset_platform,
+          windows_signed: ENV["WINDOWS_SIGNING_ENABLED"] == "true"
+        ),
         platform: asset_platform,
         filename: "#{stem}#{exe_suffix}",
         sha256: exe_sha,

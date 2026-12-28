@@ -475,6 +475,10 @@ jobs:
       - name: Build the runtime pair (native legs)
         if: matrix.container == null
         shell: bash
+        env:
+          # The Authenticode arm (spec 34 §4) — the in-leg shard mirrors it
+          # in its capabilities array.
+          WINDOWS_SIGNING_ENABLED: ${{ vars.WINDOWS_SIGNING_ENABLED }}
         run: |
           set -euo pipefail
           case "${{ matrix.os }}-${{ matrix.arch }}" in
@@ -949,6 +953,10 @@ jobs:
           EXPECTED_DOTNET_MATRIX: '["${{ matrix.dotnet }}"]'
           TEBAKO_RELEASE_SIGNING_ENABLED: ${{ vars.TEBAKO_RELEASE_SIGNING_ENABLED }}
           TEBAKO_RELEASE_SIGNING_KEYID: ${{ vars.TEBAKO_RELEASE_SIGNING_KEYID }}
+          # The Authenticode arm (spec 34 §4): the release shard's
+          # capabilities array declares windows_signed iff the windows
+          # leg's launcher exe was signed.
+          WINDOWS_SIGNING_ENABLED: ${{ vars.WINDOWS_SIGNING_ENABLED }}
         run: |
           set -euo pipefail
           bundle exec tebako-release upload
