@@ -41,6 +41,7 @@ module TebakoDotnetBuilder
   # Autoloads use absolute paths so the library loads regardless of the
   # caller's $LOAD_PATH.
   autoload :Builder,       File.expand_path("tebako_dotnet_builder/builder", __dir__)
+  autoload :Capabilities,  File.expand_path("tebako_dotnet_builder/capabilities", __dir__)
   autoload :Contract,      File.expand_path("tebako_dotnet_builder/contract", __dir__)
   autoload :Error,         File.expand_path("tebako_dotnet_builder/error", __dir__)
   autoload :Fetcher,       File.expand_path("tebako_dotnet_builder/fetcher", __dir__)

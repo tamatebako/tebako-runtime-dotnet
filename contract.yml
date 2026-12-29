@@ -133,7 +133,7 @@ container_version: "v1"
 #     "https://ghcr.io/v2/tamatebako/tpkg-builder-<triplet>/manifests/<tag>" | grep -i docker-content-digest
 container_digests:
   tpkg-builder-x86_64-linux-musl:
-    amd64: "sha256:be5658bd46a384fda7ee52fa3ea089eab552d5ae7d511fd7b2278fa954152dde"
+    amd64: "sha256:cb5cb3a9f55c6647447b632d3a075e92d0d7897a01369973e6ddb7daad2bd35f"
 
 # The .NET SDK version catalog this factory builds (and will publish, once
 # the publish increment lands). The SOURCE PINS (url/sha256 per triplet

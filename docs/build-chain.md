@@ -143,7 +143,13 @@ Stages:
    assets + its known sidecars, so the in-leg shard +
    `payload-<triplet>.yaml` stage aside as build evidence first — the
    release's metadata is the gem's render off the served (signed)
-   bytes, never a hand-off.
+   bytes, never a hand-off. The shard's additive `capabilities` array
+   (spec 13 §2a, tebako#1347) comes from the factory's `Capabilities`
+   truth table via `scripts/release_adapter.rb`: `jit` (RyuJIT) on every
+   leg, `musl` on the musl leg, and `windows_signed` on the windows legs
+   when `WINDOWS_SIGNING_ENABLED=true` arms the Authenticode lane (spec
+   34 §4 — the same repo variable the build and publish jobs receive;
+   the in-leg shard declares the same array).
 6. **verify** — the terminal aggregate and the branch-protection gate
    (the build legs are a dynamic matrix whose check names shift with
    the catalog, so protection pins this job's stable check name). On
@@ -297,7 +303,10 @@ aarch64-windows-ucrt alike).
   the leg's build evidence stays byte-truthful, and the publish job's
   gem renders its SERVED shard/sidecars off these same bytes. The
   shard's recorded filename is checked against the contract name — a
-  stem-computation drift fails closed.
+  stem-computation drift fails closed. The armed state (`WINDOWS_SIGNING_ENABLED`)
+  also flows into the build and publish steps so the shard's
+  `capabilities` array declares `windows_signed` only when the launcher
+  was actually signed (spec 13 §2a).
 
 ## The macOS signing arm (spec 31 §5/§8.4)
 
