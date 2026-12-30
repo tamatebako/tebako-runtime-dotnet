@@ -14,9 +14,10 @@ conventions follow
 (contract.yml + versions.yml SSOT, the contract gate, the staged
 workflow).
 
-**Status: pre-release.** Six legs — linux-gnu x86_64, linux-musl
-x86_64, macOS arm64 + x86_64, windows ucrt x64 + arm64 — build the
-runtime pair and pass the boot smoke (`dotnet --info` answers off the
+**Status: pre-release.** Eight legs — linux-gnu x86_64 + arm64,
+linux-musl x86_64 + arm64, macOS arm64 + x86_64, windows ucrt x64 +
+arm64 — build the runtime pair and pass the boot smoke (`dotnet --info`
+answers off the
 pair; a hand-written console fixture compiles with `dotnet run` inside
 the pair and executes; the compute-floor probe times fib(35) inside the
 runtime; the driver-contract error pins hold). The chain — fetch/verify
@@ -225,13 +226,15 @@ lives in `contract.yml` (the SSOT) and the source pins in
 YAML. The dispatch filters are `dotnet_filter=full|tidy|catalog|<list>`,
 `platform=all|linux-gnu|linux-musl|macos|windows`,
 `arch_filter=all|x86_64|arm64` — the php factory's grammar, so the next
-platform's increment adds a matrix row, never a re-derivation. The six
+platform's increment adds a matrix row, never a re-derivation. The eight
 rows today:
 
 | os | arch | host | shape |
 |----|------|------|-------|
 | linux-gnu | x86_64 | ubuntu-24.04 | runner-native (the image carries ruby + libicu74 + libssl3) |
+| linux-gnu | arm64 | ubuntu-24.04-arm | runner-native, the arm64 mirror of the x86_64 row (same hosted image toolset) |
 | linux-musl | x86_64 | ubuntu-24.04 | the container-leg idiom: build + smokes docker-run inside the digest-pinned `tpkg-builder-x86_64-linux-musl` image (the pinned musl binaries execute only under musl libc), `apk add icu` in-leg — the gnu runner's preinstalled libicu74's musl mirror |
+| linux-musl | arm64 | ubuntu-24.04-arm | the same container-leg idiom on the arm64 host: the digest-pinned `tpkg-builder-aarch64-linux-musl` image (`apk add icu` in-leg) |
 | macos | arm64 | macos-15 | runner-native + an explicit setup-ruby (the system ruby predates the tooling's floor) |
 | macos | x86_64 | macos-15-intel | the same, on real Intel silicon; the compute-floor rides `warn` here ALONE (the live tebako#1095 slow-compute defect — see the boot smoke section) |
 | windows | x86_64 | windows-latest | runner-native on the openjdk ucrt idiom: msys2 ucrt64 supplies bsdtar (GNU tar cannot read the `.zip` SDK archive); the build step runs a closed PATH |
@@ -256,7 +259,7 @@ Microsoft's.
   single anchor). The retired aggregate `SHA256SUMS` / `manifest.json`
   monoliths are never read (tamatebako/tebako#1323). Only the
   leg'd platforms carry pins — a pin no leg consumes is config debt.
-- `container_version` + `container_digests` — the musl leg's
+- `container_version` + `container_digests` — the musl legs'
   tpkg-builder container line: the moving family tag plus the immutable
   ghcr manifest digest per (container × arch), proved live == recorded
   by the preflight job before any leg spends compute (the ruby#381
@@ -323,8 +326,8 @@ leg's own platform. The macOS legs build natively on a mac of the
 matching arch (an arm64 mac also runs the x86_64 leg under Rosetta).
 The linux legs run in docker on non-linux hosts (the host's
 linux/amd64 platform — e.g. `docker run --platform linux/amd64` on
-arm64 macs); the musl leg rides the same digest-pinned container CI
-uses:
+arm64 macs); the musl legs ride the same digest-pinned containers CI
+uses (per arch — the x86_64 example below):
 
 ```sh
 # linux-gnu (the gnu runner's local mirror — ubuntu carries the muxer's deps)
@@ -342,6 +345,10 @@ docker run --rm --platform linux/amd64 \
     apk add --no-cache icu
     tools/build_runtime --dotnet 10.0.405 --triplet x86_64-linux-musl
     TEBAKO_RUNTIME_ROOT=runtime-packages tools/boot_smoke'
+
+# the arm64 linux legs: ubuntu:24.04 --platform linux/arm64 for the gnu
+# leg, ghcr.io/tamatebako/tpkg-builder-aarch64-linux-musl for the musl
+# leg (its digest lives in contract.yml container_digests.arm64)
 ```
 
 (The digest above is illustrative — read the live pin from
@@ -366,12 +373,8 @@ the workflow's grammar.)
    entry materialization — pinned by evidence in that increment), and
    the hostfxr custom-apphost evaluation for app-side single-exe
    embedding.
-6. linux-arm64 / linux-musl-arm64 legs: Microsoft ships those SDK
-   builds, but no leg demands them yet — their increment records the
-   pins and adds the matrix rows (the arm64 linux containers exist
-   beside the x86_64 one).
-7. The installed-pair acceptance on the linux/windows lanes (the
+6. The installed-pair acceptance on the linux/windows lanes (the
    `published-pair` scenario rides the macOS lanes first — the
    installed flow's sharpest edges are theirs).
-8. The boot-contract parity `spec/` suite against the driver's contract
+7. The boot-contract parity `spec/` suite against the driver's contract
    suite where the cases overlap.

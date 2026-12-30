@@ -44,15 +44,15 @@
 # no pin, or a pin the catalog never builds, is a config bug).
 #
 # Per-triplet availability (verified against both channels' releases.json
-# 2026-12-22): Microsoft ships SDK archives for ALL SIX target triplets —
-# linux-x64, linux-musl-x64, osx-arm64, osx-x64 (tar.gz) and win-x64,
-# win-arm64 (zip). Microsoft ALSO ships linux-arm64 and linux-musl-arm64
-# SDKs; those two triplets stay UNPINNED — no leg demands them yet, and a
-# pin no leg consumes is config debt (their increment records them). The
-# recorded sha256 values were computed from the downloaded archives after
-# their sha512 matched Microsoft's published upstream_sha512. Note: the
-# 11.0 POSIX SDK archives no longer ship sdk/<band>/TestHostNetFramework
-# (the windows zips still carry it; the prune policy prunes it where the
+# 2026-12-22): Microsoft ships SDK archives for ALL EIGHT target triplets —
+# linux-x64, linux-musl-x64, linux-arm64, linux-musl-arm64, osx-arm64,
+# osx-x64 (tar.gz) and win-x64, win-arm64 (zip). The linux-arm64 and
+# linux-musl-arm64 pins were recorded 2026-12-31 against the same index
+# (10.0.405 = release 10.0.16; 11.0.101 = release 11.0.1). The recorded
+# sha256 values were computed from the downloaded archives after their
+# sha512 matched Microsoft's published upstream_sha512. Note: the 11.0
+# POSIX SDK archives no longer ship sdk/<band>/TestHostNetFramework (the
+# windows zips still carry it; the prune policy prunes it where the
 # archive provides it).
 ---
 versions:
@@ -69,11 +69,21 @@ versions:
         url: https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.405/dotnet-sdk-10.0.405-linux-x64.tar.gz
         sha256: 503f51433c556f1e9c7dacfd2f30d0c77fa4a4d0d9fb0d80859255a15f7fd56f
         upstream_sha512: 04194d97c08e371b9a91fa0617ad23dc6b228d3f7c776201c01af1433d569f95f3f30c88c6617c3bbc70f54eb8b4c4333a8b02bdb3ec80fb684dce54e2a37da5
+      aarch64-linux-gnu:
+        rid: linux-arm64
+        url: https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.405/dotnet-sdk-10.0.405-linux-arm64.tar.gz
+        sha256: 3b0d8c79e3d1344218bc998a5e6bef2024a6d033826d246911a23d810097af69
+        upstream_sha512: edd11c67120c01ca567547f5eaf018fbff6dad7f3bf09b2528b81f4e52c99aec931be3a486552578b988937ef3fabf7a097e9d9fdc91473c79503ae3cee8d7bb
       x86_64-linux-musl:
         rid: linux-musl-x64
         url: https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.405/dotnet-sdk-10.0.405-linux-musl-x64.tar.gz
         sha256: ab944f35816d826cec0638191745c9a54f143463d190da9010b418bfd2d54c7a
         upstream_sha512: d7de72e9bad1fa25a0316f5f4edef8019e2035f932b3e5e672339315b68fb74a2f06c90cce6543797bbbb0fa2732242e27f3e2acd13b546eb25aa238e2610d7e
+      aarch64-linux-musl:
+        rid: linux-musl-arm64
+        url: https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.405/dotnet-sdk-10.0.405-linux-musl-arm64.tar.gz
+        sha256: cf50e3379c2e6d572d4506c6bc4d8c6571f090fb14b95de735680eecdc3cd96a
+        upstream_sha512: 41eb9bb50284d8400e527a5459bd3cb82ea753a133cc8e1e9d9263bd31e4412f81e77a80d5202ff9880ae10f6cfbdd0bd1bccf288bcf5db795876f1b7cbe1221
       aarch64-macos:
         rid: osx-arm64
         url: https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.405/dotnet-sdk-10.0.405-osx-arm64.tar.gz
@@ -107,11 +117,21 @@ versions:
         url: https://builds.dotnet.microsoft.com/dotnet/Sdk/11.0.101/dotnet-sdk-11.0.101-linux-x64.tar.gz
         sha256: 1cd08a89c9ec94222d3f2fdcc20afa744e1350c3d1f05f491eb294b3a6ccaef4
         upstream_sha512: 295c0ef8402bc44557afca3ec502aae5cff0fd3b0311e3aa617b15b04d5346bec039012c109fc27f116ab4db2b96f3af0846d72b38dfc5fd7d1aa2c0fc2d6c06
+      aarch64-linux-gnu:
+        rid: linux-arm64
+        url: https://builds.dotnet.microsoft.com/dotnet/Sdk/11.0.101/dotnet-sdk-11.0.101-linux-arm64.tar.gz
+        sha256: 494a1a10199b0830bdad25655e14cffcb173b324571e3651498a50a2d91eb690
+        upstream_sha512: cb8d2352cd729ecfdbf77df0f4fcd35304913bf4a6ad446c07a83b88190a51ec95a643372deca51e5d5ae24a7e539f347daefb7f8b3a20daf7c84d7d6847de7e
       x86_64-linux-musl:
         rid: linux-musl-x64
         url: https://builds.dotnet.microsoft.com/dotnet/Sdk/11.0.101/dotnet-sdk-11.0.101-linux-musl-x64.tar.gz
         sha256: e9c891170e18a5f7c506328c5598a72654107db54ac11902c6a7c637caf09c70
         upstream_sha512: 8aed8ec9d564d796b3ba52c91ac964e84b77b62cab5679e4396c9c54c51d7bc39d143c0d8435838333372390bff9b1b0046017124758f9909b5f35eac8cbbf70
+      aarch64-linux-musl:
+        rid: linux-musl-arm64
+        url: https://builds.dotnet.microsoft.com/dotnet/Sdk/11.0.101/dotnet-sdk-11.0.101-linux-musl-arm64.tar.gz
+        sha256: 19252f1bf46f9a355285e06ed31193e909d2e269398f594d444ec1c9e2be019e
+        upstream_sha512: 9f1e33ceda1a4d63d702da171e1c4db1fbfaaa27f0603d2d46baf564455efd864806d2e5dc637653f44c1fe3e9142e25ff24c30f3a811b40ba4324e0123991df
       aarch64-macos:
         rid: osx-arm64
         url: https://builds.dotnet.microsoft.com/dotnet/Sdk/11.0.101/dotnet-sdk-11.0.101-osx-arm64.tar.gz

@@ -79,17 +79,21 @@
 #   release + the registry render.
 #
 # Leg shapes (the php/openjdk grammars):
-#   linux-gnu    runner-native (ubuntu-24.04 — its image carries ruby,
-#                libicu, libssl: the muxer's own deps).
-#   linux-musl   the container-leg idiom: the gnu host docker-runs the
-#                digest-pinned tpkg-builder-x86_64-linux-musl image per
-#                step — the pinned musl binaries (wrapper, tfs) and the
-#                staged musl SDK execute only under musl libc, and
-#                build_runtime's extracted smoke + the boot smoke execute
-#                them. alpine carries no libicu by default (the .NET
-#                runtime's one non-baked host dep), so the in-container
-#                steps apk-add it — the mirror of the gnu runner's
-#                preinstalled libicu74.
+#   linux-gnu    runner-native (ubuntu-24.04 for x86_64, ubuntu-24.04-arm
+#                for arm64 — their images carry ruby, libicu, libssl: the
+#                muxer's own deps).
+#   linux-musl   the container-leg idiom: the host docker-runs the
+#                digest-pinned tpkg-builder-<arch>-linux-musl image per
+#                step (x86_64 → tpkg-builder-x86_64-linux-musl, on
+#                ubuntu-24.04; arm64 → tpkg-builder-aarch64-linux-musl,
+#                on ubuntu-24.04-arm — the preflight proves each arch's
+#                recorded digest live) — the pinned musl binaries
+#                (wrapper, tfs) and the staged musl SDK execute only
+#                under musl libc, and build_runtime's extracted smoke +
+#                the boot smoke execute them. alpine carries no libicu by
+#                default (the .NET runtime's one non-baked host dep), so
+#                the in-container steps apk-add it — the mirror of the
+#                gnu runner's preinstalled libicu74.
 #   macos        runner-native (macos-15 / macos-15-intel) with an
 #                explicit ruby/setup-ruby (the php grammar: the system
 #                ruby is too old for the tooling). NO macOS deployment
