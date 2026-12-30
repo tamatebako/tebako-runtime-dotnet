@@ -101,11 +101,15 @@ Stages:
    the in-leg signing lanes (macos: spec 31's sign + notarize; windows:
    spec 34 §8.2's lane) → `tools/boot_smoke` → the
    `runtime-packages-<os>-<arch>-<dotnet>` artifact. Leg shapes:
-   - **linux-gnu** — runner-native on ubuntu-24.04 (its image carries
-     ruby, libicu74, libssl3: the muxer's own deps).
+   - **linux-gnu** — runner-native on ubuntu-24.04 (x86_64) /
+     ubuntu-24.04-arm (arm64) — the images carry ruby, libicu74,
+     libssl3: the muxer's own deps.
    - **linux-musl** — the container-leg idiom (the php/openjdk
-     grammar): the gnu host docker-runs the digest-pinned
-     `tpkg-builder-x86_64-linux-musl` image per step — the pinned musl
+     grammar): the host docker-runs the digest-pinned
+     `tpkg-builder-<arch>-linux-musl` image per step — x86_64 on
+     ubuntu-24.04 (`tpkg-builder-x86_64-linux-musl`), arm64 on
+     ubuntu-24.04-arm (`tpkg-builder-aarch64-linux-musl`); the preflight
+     proves each (container × arch) digest live. The pinned musl
      binaries (wrapper, tfs) and the staged musl SDK execute only under
      musl libc, and build_runtime's extracted smoke + the boot smoke
      execute them. alpine carries no libicu by default (the .NET
@@ -146,7 +150,7 @@ Stages:
    bytes, never a hand-off. The shard's additive `capabilities` array
    (spec 13 §2a, tebako#1347) comes from the factory's `Capabilities`
    truth table via `scripts/release_adapter.rb`: `jit` (RyuJIT) on every
-   leg, `musl` on the musl leg, and `windows_signed` on the windows legs
+   leg, `musl` on the musl legs, and `windows_signed` on the windows legs
    when `WINDOWS_SIGNING_ENABLED=true` arms the Authenticode lane (spec
    34 §4 — the same repo variable the build and publish jobs receive;
    the in-leg shard declares the same array).

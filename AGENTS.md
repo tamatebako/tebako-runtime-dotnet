@@ -26,19 +26,20 @@ workspace root) — read it first. The short version as applied here:
 
 ## Repo status: pre-release
 
-Six legs (linux-gnu x86_64, linux-musl x86_64, macOS arm64 + x86_64,
-windows ucrt x64 + arm64): `tools/build_runtime` (the repack flow —
-fetch/verify → stage/prune → image → pair → sidecars → read-back →
-extracted smoke) + `tools/boot_smoke` (the contract scenarios + the
-compute-floor), wired into four thin triggers
+Eight legs (linux-gnu x86_64 + arm64, linux-musl x86_64 + arm64, macOS
+arm64 + x86_64, windows ucrt x64 + arm64): `tools/build_runtime` (the
+repack flow — fetch/verify → stage/prune → image → pair → sidecars →
+read-back → extracted smoke) + `tools/boot_smoke` (the contract
+scenarios + the compute-floor), wired into four thin triggers
 (`build-linux-gnu.yml`, `build-linux-musl.yml`, `build-macos.yml`,
 `build-windows.yml`) over `_build-platform.yml` (parity → compute →
 preflight → build → publish → verify) plus the static gate (`lint.yml`).
-The musl leg builds inside the digest-pinned tpkg-builder container (the
-preflight proves recorded == live); the macos/windows legs are
-runner-native (msys2 ucrt64 bsdtar on windows x64, the in-box
-System32 tar.exe on windows arm64). Both signing lanes ride in-leg:
-the windows legs carry the spec 34 §8.2 Azure Trusted Signing lane
+The musl legs build inside the digest-pinned tpkg-builder containers,
+one per arch (the preflight proves recorded == live); the
+gnu/macos/windows legs are runner-native (msys2 ucrt64 bsdtar on
+windows x64, the in-box System32 tar.exe on windows arm64). Both
+signing lanes ride in-leg: the windows legs carry the spec 34 §8.2
+Azure Trusted Signing lane
 (`ci/windows-sign-gate.sh`'s arm check, OIDC `azure/login` in the
 `windows-signing` environment, the RFC 3161 timestamp, and
 `signtool verify /pa` at the contract path — behind the
